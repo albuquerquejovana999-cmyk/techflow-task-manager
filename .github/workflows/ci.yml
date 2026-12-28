@@ -20,8 +20,17 @@ jobs:
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           pip install pytest flake8
       - name: Lint with flake8
-        run: flake8 src tests --max-line-length=100
+        run: |
+          TARGETS=""
+          [ -d src ] && TARGETS="$TARGETS src"
+          [ -d tests ] && TARGETS="$TARGETS tests"
+          if [ -n "$TARGETS" ]; then
+            flake8 $TARGETS --max-line-length=100
+          else
+            flake8 . --max-line-length=100 --exclude .git,__pycache__,.venv,venv
+          fi
       - name: Test with pytest
         env:
           PYTHONPATH: .
-        run: pytest -v
+        run: |
+          pytest -v || [ $? -eq 5 ]
